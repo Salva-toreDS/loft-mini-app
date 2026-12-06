@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LOFT HALL — Быстрая заявка</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #0f172a);
+      --card: var(--tg-theme-secondary-bg-color, #1e293b);
+      --text: var(--tg-theme-text-color, #f8fafc);
+      --hint: var(--tg-theme-hint-color, #94a3b8);
+      --accent: var(--tg-theme-button-color, #6366f1);
+      --accent-text: var(--tg-theme-button-text-color, #ffffff);
+      --border: rgba(148, 163, 184, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #a5b4fc;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--hint);
+      margin-bottom: 18px;
+      line-height: 1.4;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--hint);
+    }
+
+    .user-pill strong {
+      color: var(--text);
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--hint);
+      margin-bottom: 6px;
+      margin-top: 12px;
+    }
+
+    label:first-child {
+      margin-top: 0;
+    }
+
+    select, textarea, input {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.55);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    .btn {
+      width: 100%;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .btn:active {
+      opacity: 0.9;
+    }
+
+    .error {
+      color: #f87171;
+      font-size: 12px;
+      margin-top: 8px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="badge">LOFT HALL • MINI APP</div>
+  <h1>Обращение в поддержку</h1>
+  <p class="subtitle">Опишите вопрос или выберите тему — заявка автоматически передастся в бота.</p>
+
+  <div class="card">
+    <div class="user-pill">
+      <span>Пользователь Telegram:</span>
+      <strong id="tgUser">Гость</strong>
+    </div>
+  </div>
+
+  <div class="card">
+    <label for="topic">Тема обращения</label>
+    <select id="topic">
+      <option value="Собеседование и стажировка">Собеседование и стажировка</option>
+      <option value="Академия и тесты">Академия и тесты</option>
+      <option value="Меню и анимации">Меню и анимации</option>
+      <option value="Техническая ошибка">Техническая ошибка</option>
+    </select>
+
+    <label for="message">Суть вопроса</label>
+    <textarea id="message" placeholder="Например: не отображаются слоты на собеседование..."></textarea>
+
+    <div class="error" id="errorBox">Пожалуйста, напишите текст обращения.</div>
+  </div>
+
+  <button class="btn" id="sendBtn">Отправить в бот</button>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    // Подставляем имя и username пользователя из Telegram
+    const user = tg.initDataUnsafe?.user;
+    const userLabel = document.getElementById("tgUser");
+    if (user) {
+      const fullName = [user.first_name, user.last_name].filter(Boolean).join(" ");
+      const username = user.username ? ` (@${user.username})` : "";
+      userLabel.textContent = `${fullName}${username}`;
+    }
+
+    document.getElementById("sendBtn").addEventListener("click", () => {
+      const topic = document.getElementById("topic").value;
+      const message = document.getElementById("message").value.trim();
+      const errorBox = document.getElementById("errorBox");
+
+      if (!message) {
+        errorBox.style.display = "block";
+        return;
+      }
+      errorBox.style.display = "none";
+
+      // Формируем JSON для отправки обратно в бот через WebApp.sendData
+      const payload = JSON.stringify({
+        type: "support_ticket",
+        topic: topic,
+        message: message,
+        user_id: user?.id || null,
+        username: user?.username || null
+      });
+
+      tg.sendData(payload);
+    });
+  </script>
+</body>
+</html>
